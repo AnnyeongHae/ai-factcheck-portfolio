@@ -1,0 +1,66 @@
+{
+  "major_version": 3,
+  "tools": {
+    "trend_version_info": {
+      "file": "trend_rag_sdk/mcp_server.py",
+      "required": [],
+      "optional": []
+    },
+    "search_tech_trends": {
+      "file": "trend_rag_sdk/mcp_server.py",
+      "required": [
+        "query"
+      ],
+      "optional": [
+        "top_k",
+        "platform",
+        "category",
+        "min_similarity",
+        "sort_mode"
+      ]
+    },
+    "compare_tech_ab_test": {
+      "file": "trend_rag_sdk/mcp_server.py",
+      "required": [
+        "tech_a",
+        "tech_b"
+      ],
+      "optional": []
+    },
+    "get_tech_deep_dive": {
+      "file": "trend_rag_sdk/mcp_server.py",
+      "required": [
+        "keyword_or_repo"
+      ],
+      "optional": []
+    },
+    "get_daily_viral_spikes": {
+      "file": "trend_rag_sdk/mcp_server.py",
+      "required": [],
+      "optional": [
+        "target_date",
+        "limit"
+      ]
+    },
+    "query_verified_factchecks": {
+      "file": "trend_rag_sdk/mcp_server.py",
+      "required": [
+        "topic"
+      ],
+      "optional": [
+        "limit"
+      ]
+    },
+    "conduct_4pillar_factcheck": {
+      "file": "trend_rag_sdk/mcp_server.py",
+      "required": [
+        "claim_or_topic"
+      ],
+      "optional": [
+        "repo_name",
+        "academic_query",
+        "community_query"
+      ]
+    }
+  }
+}

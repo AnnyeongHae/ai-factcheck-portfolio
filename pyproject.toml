@@ -1,0 +1,13 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "trend-intelligence"
+version = "3.0.0"
+description = "AI FactCheck Hub — Trend Intelligence RAG & Track B 4-Pillar Factcheck MCP Server"
+readme = "README.md"
+requires-python = ">=3.10"
+
+[tool.setuptools.packages.find]
+include = ["trend_rag_sdk*"]

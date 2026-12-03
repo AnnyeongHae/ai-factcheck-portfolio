@@ -794,14 +794,25 @@ def harvest_all():
         ]
         count = 0
         ns = {'atom': 'http://www.w3.org/2005/Atom'}
-        for sname, r_feed in subreddits:
+        for s_idx, (sname, r_feed) in enumerate(subreddits):
+            if s_idx > 0:
+                time.sleep(1.5)  # Polite spacing to prevent Reddit HTTP 429 burst throttling
             try:
-                xml_raw = fetch_xml(r_feed)
+                try:
+                    xml_raw = fetch_xml(r_feed)
+                except Exception as first_err:
+                    if "429" in str(first_err):
+                        time.sleep(3.0)
+                        xml_raw = fetch_xml(r_feed)
+                    else:
+                        raise
                 root = ET.fromstring(xml_raw)
                 for idx, entry in enumerate(root.findall('atom:entry', ns)[:25]):
                     title_elem = entry.find('atom:title', ns)
                     link_elem = entry.find('atom:link', ns)
-                    pub_elem = entry.find('atom:updated', ns) or entry.find('atom:published', ns)
+                    pub_elem = entry.find('atom:updated', ns)
+                    if pub_elem is None:
+                        pub_elem = entry.find('atom:published', ns)
                     content_elem = entry.find('atom:content', ns)
                     
                     if title_elem is not None and title_elem.text:

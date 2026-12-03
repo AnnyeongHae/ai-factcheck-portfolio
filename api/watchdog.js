@@ -130,9 +130,11 @@ module.exports = async (req, res) => {
 
     let systemStatus = "HEALTHY";
     let alertDetails = [];
+    const actionParam = String(req.query?.action || '').toLowerCase();
+    const forceDispatch = String(req.query?.force || '').toLowerCase() === 'true' || req.query?.force === '1';
 
-    // Threshold: 8.0 hours (6-hour cron cycle + 2-hour grace margin)
-    if (hoursSinceHarvest > 8.0) {
+    // Threshold: 6.5 hours (6-hour cron cycle + 30-min grace margin)
+    if (hoursSinceHarvest > 6.5) {
       systemStatus = "ALERT_STALE";
       alertDetails.push(`No fresh harvest recorded for ${hoursSinceHarvest.toFixed(1)} hours (expected every 6h).`);
     }
@@ -142,9 +144,19 @@ module.exports = async (req, res) => {
       alertDetails.push(`Most recent GitHub Actions run #${latestActionsRun.run_id} failed.`);
     }
 
-    // 5. If Alert, trigger self-healing recovery hook if configured
+    // 5. Trigger GitHub Actions workflow_dispatch on explicit external cron (`?action=dispatch`) or stale alert
     let healingResult = { triggered: false, reason: "System healthy; no recovery needed." };
-    if (systemStatus.startsWith("ALERT")) {
+    if (actionParam === 'dispatch' || actionParam === 'dispatch_harvest') {
+      if (forceDispatch || hoursSinceHarvest >= 1.0) {
+        healingResult = await triggerGithubRecoveryHook();
+        systemStatus = healingResult.triggered ? "DISPATCHED" : "DISPATCH_FAILED";
+      } else {
+        healingResult = {
+          triggered: false,
+          reason: `Skipped duplicate dispatch: last harvest was only ${hoursSinceHarvest.toFixed(2)}h ago (< 1.0h). Pass force=true to override.`
+        };
+      }
+    } else if (systemStatus.startsWith("ALERT")) {
       healingResult = await triggerGithubRecoveryHook();
     }
 

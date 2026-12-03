@@ -1,0 +1,51 @@
+{
+  "hub_name": "AI FactCheck Hub — Trend Intelligence",
+  "project_name": "Trend Intelligence (Tech Trends & Factcheck MCP)",
+  "created_at": "2026-08-31",
+  "updated_at": "2026-12-03",
+  "active_version": "3.0.0",
+  "active_champion": "3.0.0",
+  "active_codename": "v3.0.0_cloud_lite_local_rag_vault",
+  "description": "Centralized, version-governed Tech Trends RAG & Track B 4-Pillar Factcheck MCP Hub. Single Source of Truth (SSOT) for version metadata, 2-Tier Cloud-Lite + Local SQLite RAG Vault architecture, and live federation compatibility.",
+  "active_modules": {
+    "registry": "trend_rag_sdk/registry.py",
+    "rag_client": "trend_rag_sdk/client.py",
+    "factcheck_engine": "trend_rag_sdk/factcheck.py",
+    "mcp_server": "trend_rag_sdk/mcp_server.py",
+    "mcp_server_shim": "tools/trend_mcp_server.py",
+    "local_vault": "tools/local_vault.py",
+    "db_bridge": "tools/db_bridge.py",
+    "voyage_drainer": "tools/drain_voyage_embeddings.py"
+  },
+  "versions": [
+    {
+      "version": "2.1.0",
+      "codename": "v2.1.0_cloud_pgvector_hnsw",
+      "date": "2026-10-15",
+      "status": "SUPERSEDED",
+      "key_innovations": [
+        "FastMCP stdio server with 6 core tools (search, AB test, deep dive, viral spikes, factchecks, 4-pillar)",
+        "2-Stage Hybrid RAG + H-V-D Reranking backed by Cloud Aiven pgvector HNSW"
+      ],
+      "deprecation_reason": "Cloud pgvector HNSW index + embedding column + unbounded raw_content_vault exceeded Aiven 1 GB Free Tier disk quota (626 MB -> read-only)."
+    },
+    {
+      "version": "3.0.0",
+      "codename": "v3.0.0_cloud_lite_local_rag_vault",
+      "date": "2026-11-27",
+      "status": "ACTIVE_CHAMPION",
+      "key_innovations": [
+        "Central SSOT Version Governance (trend_registry.json -> trend_rag_sdk/registry.py, zero hardcoded versions)",
+        "2-Tier Cloud-Lite + Local SQLite RAG Vault (data/local_rag_vault.db, <30ms warm NumPy cosine search, 0 Cloud DB vector load)",
+        "14-day Rolling Cloud Staging Buffer for GitHub Actions raw_content_vault with automatic local archival & pruning",
+        "New trend_version_info() MCP tool for instant live version & local vault health verification"
+      ],
+      "metrics": {
+        "cloud_db_size_mb": 141.0,
+        "local_vault_embeddings": 28535,
+        "local_vault_raw_content": 22245,
+        "warm_vector_search_ms": 3.4
+      }
+    }
+  ]
+}
